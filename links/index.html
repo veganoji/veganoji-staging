@@ -383,7 +383,7 @@
 
     <!-- 5 · Featured: Japan Vegan Map (standalone) -->
     <section class="mt-8 reveal" style="animation-delay:.22s">
-      <a href="https://veganmapjapan.org" target="_blank" rel="noopener" class="map-feature">
+      <a href="https://veganmapjapan.org/#map" data-href-ja="https://veganmapjapan.org/#map" data-href-en="https://veganmapjapan.org/en/#map" target="_blank" rel="noopener" class="map-feature">
         <span class="map-badge" data-ja="人気" data-en="POPULAR">人気</span>
         <img class="map-thumb" src="/images/mascot/map-japan.png" alt="" />
         <div class="map-body">
@@ -544,6 +544,7 @@
           var val = el.getAttribute('data-' + lang);
           if (val != null) el.innerHTML = val;
         });
+        document.querySelectorAll('[data-href-' + lang + ']').forEach(function (a) { a.href = a.getAttribute('data-href-' + lang); });
         label.textContent = lang === 'en' ? '日本語' : 'EN';
         toggle.setAttribute('aria-label', lang === 'en' ? '日本語に切り替え' : 'Switch to English');
         try { localStorage.setItem('voji-lang', lang); } catch (e) {}
