@@ -136,10 +136,14 @@
     <p class="text-center mt-6 text-[12.5px] text-muted">ベジトレClub ・ ビーガン王子事務局</p>
   </div>
 
+  <script src="/vegfit/backend.js"></script>
   <script>
     (function () {
-      var LIST = 'https://ojidigital.app.n8n.cloud/webhook/vegfit-event-list';
-      var SUBMIT = 'https://ojidigital.app.n8n.cloud/webhook/vegfit-event-submit';
+      // back end: /vegfit/backend.js ("n8n" = the n8n webhooks, "own" = /api/vegfit/ on veganoji.jp)
+      var OWN = window.VEGFIT_BACKEND === 'own';
+      var API = (/(^|\.)veganoji\.jp$/.test(location.hostname) ? '' : 'https://veganoji.jp') + '/api/vegfit/';
+      var LIST = OWN ? API + 'event-list' : 'https://ojidigital.app.n8n.cloud/webhook/vegfit-event-list';
+      var SUBMIT = OWN ? API + 'event-submit' : 'https://ojidigital.app.n8n.cloud/webhook/vegfit-event-submit';
       var form = document.getElementById('ev-form');
       var btn = document.getElementById('submit-btn');
       var err = document.getElementById('err');

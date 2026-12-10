@@ -741,6 +741,7 @@
     </div>
   </footer>
 
+  <script src="/vegfit/backend.js"></script>
   <script>
     // Reveal on scroll
     (function () {
@@ -771,12 +772,15 @@
       setInterval(function () { s[i].classList.remove('on'); i = (i + 1) % s.length; s[i].classList.add('on'); }, 5000);
     })();
 
-    // Upcoming events — live from Monday via N8N (cached ~1h), with the committed events.json as fallback
+    // Upcoming events — live from our boards (cached ~1h), with the committed events.json as fallback.
+    // Back end: /vegfit/backend.js ("n8n" = the n8n webhook, "own" = /api/vegfit/ on veganoji.jp)
     (function () {
       var wrap = document.getElementById('upcoming-wrap'), grid = document.getElementById('upcoming-events');
       if (!grid) return;
       var M = ['', '1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
-      var LIVE = 'https://ojidigital.app.n8n.cloud/webhook/vegfit-events';
+      var OWN = window.VEGFIT_BACKEND === 'own';
+      var API = (/(^|\.)veganoji\.jp$/.test(location.hostname) ? '' : 'https://veganoji.jp') + '/api/vegfit/';
+      var LIVE = OWN ? API + 'events' : 'https://ojidigital.app.n8n.cloud/webhook/vegfit-events';
       var CACHE = 'vegfit_events_v1';
       function render(d) {
         if (!d || !d.events) return;

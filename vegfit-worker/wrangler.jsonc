@@ -1,0 +1,45 @@
+// veganoji-vegfit: the ベジトレClub (VegFit) back end on veganoji.jp, replacing the five n8n flows (n8n Cloud stops
+// 2026-12-21). Routes veganoji.jp/api/vegfit/* and www.veganoji.jp/api/vegfit/* run in front of the static site
+// (Worker veganoji-staging, which stays static files only and keeps deploying from GitHub as before).
+//
+// Deploy: by hand, from ~/veganoji-staging on main with vegfit-worker/ committed: cd vegfit-worker && npm run deploy
+// (the tests run first). The site's Workers Builds never deploys this folder (.assetsignore keeps it off the site).
+// Check: npm test (33 tests; the n8n-parity ones need ~/monday-backups) and npm run parity [-- --deployed --stripe 40]
+// (read-only, against the live n8n webhooks and the boards door).
+//
+// Secrets (wrangler secret put <NAME>, never in this public repo):
+//   BOARDS_KEY            boards key "vegfit-site" (events 18400001083 + members 18400137274, write)
+//   RESEND_API_KEY        ~/.config/oji-keys/resend
+//   BROADCAST_SECRET      signs the announcement links; copy in ~/.config/oji-keys/vegfit-broadcast-secret
+//   ALEX_EMAIL            where previews, tests and the new-member note go
+//   LINE_INVITE_URL       the members-only OpenChat link in the welcome mail (kept out of this public repo)
+//   STRIPE_WEBHOOK_SECRET whsec_ of the Stripe endpoint https://veganoji.jp/api/vegfit/stripe (made at the cut-over)
+//   STRIPE_API_KEY        reads a checkout's line items (a restricted key with Checkout Sessions: Read is enough)
+// GET https://veganoji.jp/api/vegfit/health says which are in place (yes/no only).
+//
+// Cut-over (the pages read vegfit/backend.js: "n8n" until then):
+//   1. BOARDS_KEY in place; npm run parity -- --deployed shows the feed and the dropdown the same as n8n.
+//   2. Stripe: endpoint https://veganoji.jp/api/vegfit/stripe for checkout.session.completed → STRIPE_WEBHOOK_SECRET
+//      (+ STRIPE_API_KEY), then switch off the n8n flow AJydBRWeVELEkLST at once (n8n then deletes its own endpoint
+//      we_1UEOOlA3bCZaprNqiv476Yph: check it is gone). A checkout both see in between is one row (same key
+//      vegfit-stripe-<session>); when n8n made the row first this Worker sends no mails, but n8n never checks, so
+//      keep that minute short.
+//   3. vegfit/backend.js → "own", push the site. Then switch off the four other n8n flows.
+//   Going back: backend.js → "n8n" and the Stripe endpoint back to n8n (switch the flow on again).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "veganoji-vegfit",
+  "main": "src/index.js",
+  "account_id": "cd7f510e6b32e48e3f8d37c5aca3fac9",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "veganoji.jp/api/vegfit/*", "zone_name": "veganoji.jp" },
+    { "pattern": "www.veganoji.jp/api/vegfit/*", "zone_name": "veganoji.jp" }
+  ],
+  // our boards database: POST https://boards.internal/rpc with X-Boards-Key (src/boards.js)
+  "services": [{ "binding": "BOARDS", "service": "oji-boards" }],
+  // the signed announcement links carry ?sig=: keep query strings out of the logs
+  "observability": { "enabled": true, "redact_query_string": true }
+}

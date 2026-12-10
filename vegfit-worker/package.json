@@ -1,0 +1,11 @@
+{
+  "name": "veganoji-vegfit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "TZ=UTC node --test 'test/*.test.mjs'",
+    "parity": "TZ=UTC node tools/parity.mjs",
+    "dev": "npx wrangler@4.105.0 dev --local --ip 127.0.0.1 --port 8798",
+    "deploy": "npm test && npx wrangler@4.105.0 deploy --message \"$(git log -1 --format='%h %s')\""
+  }
+}
